@@ -47,6 +47,9 @@
     "email": "contato@evolution-api.com"
   },
   "license": "Apache-2.0",
+  "overrides": {
+    "whatsapp-rust-bridge": "0.5.5"
+  },
   "bugs": {
     "url": "https://github.com/EvolutionAPI/evolution-api/issues"
   },
@@ -77,7 +80,7 @@
     "amqplib": "^0.10.5",
     "audio-decode": "^2.2.3",
     "axios": "^1.7.9",
-    "baileys": "7.0.0-rc.9",
+    "baileys": "7.0.0-rc13",
     "class-validator": "^0.14.1",
     "compression": "^1.7.5",
     "cors": "^2.8.5",
