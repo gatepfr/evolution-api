@@ -1,0 +1,40 @@
+diff --git a/node_modules/baileys/lib/Socket/messages-recv.js b/node_modules/baileys/lib/Socket/messages-recv.js
+index f2003ac..022a67c 100644
+--- a/node_modules/baileys/lib/Socket/messages-recv.js
++++ b/node_modules/baileys/lib/Socket/messages-recv.js
+@@ -1263,6 +1263,15 @@ export const makeMessagesRecvSocket = (config) => {
+             await sendMessageAck(node).catch(ackErr => logger.error({ ackErr }, 'failed to ack notification'));
+         }
+     };
++    const handleStatus = async (node) => {
++        // The offline queue loop has no catch: a throw here would stall it for this socket
++        try {
++            await sendMessageAck(node);
++        }
++        catch (error) {
++            onUnexpectedError(error, 'acking status');
++        }
++    };
+     const handleMessage = async (node) => {
+         const encNode = getBinaryNodeChild(node, 'enc');
+         // TODO: temporary fix for crashes and issues resulting of failed msmsg decryption
+@@ -1580,7 +1589,8 @@ export const makeMessagesRecvSocket = (config) => {
+         ['message', handleMessage],
+         ['call', handleCall],
+         ['receipt', handleReceipt],
+-        ['notification', handleNotification]
++        ['notification', handleNotification],
++        ['status', handleStatus]
+     ]), {
+         isWsOpen: () => ws.isOpen,
+         onUnexpectedError,
+@@ -1621,6 +1631,9 @@ export const makeMessagesRecvSocket = (config) => {
+     ws.on('CB:notification', async (node) => {
+         await processNode('notification', node, 'handling notification', handleNotification);
+     });
++    ws.on('CB:status', async (node) => {
++        await processNode('status', node, 'handling status', handleStatus);
++    });
+     ws.on('CB:ack,class:message', (node) => {
+         handleBadAck(node).catch(error => onUnexpectedError(error, 'handling bad ack'));
+     });
